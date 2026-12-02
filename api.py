@@ -1,19 +1,20 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
-from ollama_client import list_models, pull_model, chat_stream
+from typing import Literal
+from pydantic import BaseModel
+from ollama_client import ollama_running, list_models, launch_ollama, pull_model, chat_stream
 from sqlite import delete_conversation
 import shutil
-import httpx
-from config import OLLAMA_URL, MODEL
+from config import MODEL
 
 app = FastAPI()
 
-def ollama_running():
-	try:
-		httpx.get(f"{OLLAMA_URL}/api/version", timeout=2)
-		return True
-	except httpx.HTTPError:
-		return False
+class Message(BaseModel):
+	role: Literal["system", "user", "assistant"]
+	content: str
+
+class ChatRequest(BaseModel):
+	messages: list[Message]
 
 @app.get("/api/status")
 def status():
@@ -22,17 +23,24 @@ def status():
 	model_ready = running and any(m.startswith(MODEL) for m in list_models())
 	return {"ollama_installed": installed, "ollama_running": running, "model_ready": model_ready}
 
-@app.get("/api/chat")
-async def chat(prompt: str):
+@app.post("/api/ollama/start")
+def start_ollama():
+	if not launch_ollama():
+		raise HTTPException(503, "Could not start Ollama")
+	return {"running": True}
+
+@app.post("/api/chat")
+async def chat(chat_request: ChatRequest):
 	if not ollama_running():
 		raise HTTPException(503, "Ollama is not running")
-	return StreamingResponse(chat_stream(prompt), media_type="text/plain")
+	messages = [message.model_dump() for message in chat_request.messages]
+	return StreamingResponse(chat_stream(messages), media_type="application/x-ndjson")
 
 @app.post("/api/model/install")
 def install_model():
 	if not ollama_running():
 		raise HTTPException(503, "Ollama is not running")
-	return pull_model()
+	return StreamingResponse(pull_model(), media_type="application/x-ndjson")
 
 @app.delete("/api/conversations/{conversation_id}")
 def delete(conversation_id: int):
