@@ -2,10 +2,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from typing import Literal
 from pydantic import BaseModel
-from ollama_client import ollama_running, list_models, launch_ollama, pull_model, chat_stream
-from sqlite import delete_conversation
+from loklm.backend.ollama_client import ollama_running, list_models, launch_ollama, pull_model, chat_stream
+from loklm.backend.sqlite import delete_conversation
 import shutil
-from config import MODEL
+from loklm.backend.config import MODEL
 
 app = FastAPI()
 

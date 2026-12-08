@@ -4,7 +4,7 @@ import httpx
 import time
 import shutil
 from ollama import Client, AsyncClient, ResponseError
-from config import OLLAMA_URL, MODEL
+from loklm.backend.config import OLLAMA_URL, MODEL
 
 sync_client = Client(host=OLLAMA_URL)
 async_client = AsyncClient(host=OLLAMA_URL)
