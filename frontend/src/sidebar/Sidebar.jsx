@@ -3,7 +3,7 @@ import NewConversationButton from './NewConversationButton'
 import ConversationItem from './ConversationItem'
 
 function Sidebar({ setCurrentConversationId }){
-	const [conversationsList, setConversationsList] = useState([{"id":0, "topic":"Manger"}])
+	const [conversationsList, setConversationsList] = useState([{"id":0, "topic":"This is a topic"}, {"id":1, "topic":"This is another one"}])
 
 	// useEffect(() => {
 	// 	fetch("https://yourapi.com/destinations")

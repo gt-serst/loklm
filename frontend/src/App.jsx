@@ -1,4 +1,4 @@
-import { useCallback, useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import heroImg from './assets/hero.png'
 import reactLogo from './assets/react.svg'
 import viteLogo from './assets/vite.svg'
@@ -9,30 +9,25 @@ import Sidebar from './sidebar/Sidebar'
 
 function App() {
 	const [question, setQuestion] = useState([])
-	const [currentConversationId, setCurrentConversationId] = useState()
+	const [currentConversationId, setCurrentConversationId] = useState(null)
 
-	const handleSubmit = useCallback((e) => {
-		e.preventDefault();
-		const form = e.target;
-		const formData = new FormData(form);
-		const message = formData.get('message');
-		setQuestion(question)
+	useEffect(() => {
 		console.log(question)
-		setCurrentConversationId(0)
-	}, [question])
+		console.log(currentConversationId)
+	}, [question, currentConversationId])
 
 	return (
 	<>
 		<h1>Hello React + Vite!</h1>
 		<p>This is your first Vite-powered React app.</p>
 		<Sidebar setCurrentConversationId={setCurrentConversationId}/>
-		{currentConversationId &&
+		{currentConversationId!=null &&
 			<Conversation question={question} currentConversationId={currentConversationId}/>
 		}
-		{!currentConversationId &&
+		{currentConversationId==null &&
 			<p>Pas de conversation ouverte</p>
 		}
-		<ChatInput handleSubmit={handleSubmit}/>
+		<ChatInput setQuestion={setQuestion} setCurrentConversationId={setCurrentConversationId}/>
 	</>
 	)
 }

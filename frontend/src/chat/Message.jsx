@@ -1,7 +1,12 @@
+import { useEffect } from 'react'
+
 function Message({id, message}) {
+	useEffect(() => {
+		console.log(message)
+	}, [message])
 	return (
 		<>
-			<p>{id}:{message.role}-{message.content}</p>
+			<p>{id}:{message.sender}-{message.message}</p>
 		</>
 	)
 }
